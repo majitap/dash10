@@ -137,7 +137,7 @@ export function OpsOSProvider({ children }: { children: React.ReactNode }) {
     setHealingPhase("healing")
     setModeState("incidents")
     setSelectedSectorId("sec-04")
-    pushToast("Node 04 (gitaly-02) 자율 스캔 및 샤드 리밸런싱 복구 시작...", "emerald")
+      pushToast("노드 04 (gitaly-02) 자율 스캔 및 샤드 리밸런싱 복구를 시작합니다...", "emerald")
 
     const startTime = performance.now()
     const durationMs = 3400
@@ -169,7 +169,7 @@ export function OpsOSProvider({ children }: { children: React.ReactNode }) {
       } else {
         setHealingPhase("healed")
         setDailyPipelines((d) => d + 32)
-        pushToast("Node 04 (gitaly-02) 복구 완료 · 클러스터 가용성 99.98% 달성", "emerald")
+        pushToast("노드 04 (gitaly-02) 복구 완료 · 서비스 가용성 99.98% 달성", "emerald")
       }
     }
 
@@ -198,7 +198,7 @@ export function OpsOSProvider({ children }: { children: React.ReactNode }) {
       )
     )
     setDailyPipelines(2380)
-    pushToast("Node 04 (gitaly-02) 장애 시나리오를 초기화했습니다.", "amber")
+    pushToast("노드 04 (gitaly-02) 장애 시나리오를 초기화했습니다.", "amber")
   }, [pushToast])
 
   // Cinematic Auto-Tour mirroring the exact Arvora showcase sequence
@@ -325,7 +325,7 @@ export function OpsOSProvider({ children }: { children: React.ReactNode }) {
             : {
                 ...req,
                 status: "approved",
-                signedBy: "지훈 K. (SRE Lead)",
+                signedBy: "김지훈 (SRE 리드)",
                 signedAt: "방금 서명됨",
               }
         )

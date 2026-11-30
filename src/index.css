@@ -1,18 +1,17 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "NanumSquareNeoVariable";
+  src: url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeo-Variable.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --os-bg: #0b0e14;
-  --os-surface: rgba(18, 22, 31, 0.86);
-  --os-border: rgba(255, 255, 255, 0.1);
-  --accent-blue: #38bdf8;
-  --accent-indigo: #818cf8;
-  --accent-teal: #2dd4bf;
-  --accent-emerald: #34d399;
-  --accent-purple: #c084fc;
-  --accent-coral: #fb923c;
-  --accent-amber: #fbbf24;
-  --accent-rose: #fb7185;
+  --os-surface: rgba(18, 22, 31, 0.88);
+  --os-border: rgba(255, 255, 255, 0.11);
 }
 
 @layer base {
@@ -23,19 +22,27 @@
     margin: 0;
     padding: 0;
     background-color: #0b0e14;
-    color: #f1f5f9;
-    font-family: "Pretendard Variable", "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #f8fafc;
+    font-family: "NanumSquareNeoVariable", "NanumSquareNeo", "Nanum Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 16px;
-    letter-spacing: -0.015em;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow: hidden;
   }
 
+  /* Keep numeric UI aligned cleanly in Naver NanumSquareNeo instead of jarring English mono */
+  .font-mono {
+    font-family: "NanumSquareNeoVariable", "NanumSquareNeo", "Nanum Gothic", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Use Naver Nanum Gothic Coding strictly for terminal logs */
   code,
   pre,
-  .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  .font-terminal {
+    font-family: "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
   }
 
   :focus-visible {
@@ -48,25 +55,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Refined Neutral Studio Obsidian Glass (non-cyber, high legibility) */
+/* Studio Obsidian Glass — crisp readability */
 .os-glass {
-  background: linear-gradient(180deg, rgba(22, 27, 38, 0.88) 0%, rgba(14, 18, 26, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(23, 28, 40, 0.9) 0%, rgba(14, 18, 27, 0.94) 100%);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 22px 54px rgba(0, 0, 0, 0.52);
+    0 22px 54px rgba(0, 0, 0, 0.54);
 }
 
 .os-glass-subtle {
-  background: rgba(18, 22, 31, 0.82);
+  background: rgba(18, 23, 33, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 32px rgba(0, 0, 0, 0.4);
+    0 12px 32px rgba(0, 0, 0, 0.42);
 }
 
 /* Crisp Studio White active navigation pill */
@@ -74,8 +81,57 @@
   background: #f8fafc;
   color: #0b0e14;
   box-shadow:
-    0 4px 18px rgba(248, 250, 252, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 6px 20px rgba(248, 250, 252, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Tactile Hover Cards & Micro-interactions */
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.24);
+  background-color: rgba(30, 38, 56, 0.92);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.interactive-row {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.interactive-row:hover {
+  transform: translateX(4px);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.interactive-btn {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    color 180ms ease;
+}
+
+.interactive-btn:hover {
+  transform: translateY(-1.5px);
+}
+
+.interactive-btn:active {
+  transform: translateY(0) scale(0.98);
 }
 
 /* Refined Studio Blue primary CTA */
@@ -85,13 +141,19 @@
   box-shadow:
     0 6px 24px rgba(59, 130, 246, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, filter 180ms ease;
 }
 
 .os-cta-primary:hover {
-  background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+  transform: translateY(-2px);
+  filter: brightness(1.08);
   box-shadow:
-    0 8px 28px rgba(59, 130, 246, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 10px 30px rgba(59, 130, 246, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.os-cta-primary:active {
+  transform: translateY(0) scale(0.985);
 }
 
 /* Refined Emerald recovery CTA */
@@ -101,33 +163,42 @@
   box-shadow:
     0 6px 24px rgba(16, 185, 129, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, filter 180ms ease;
 }
 
 .os-cta-heal:hover {
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 10px 30px rgba(16, 185, 129, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.os-cta-heal:active {
+  transform: translateY(0) scale(0.985);
 }
 
 /* Crisp Floating 3D Badge */
 .holo-tag {
-  background: rgba(15, 19, 28, 0.9);
+  background: rgba(15, 20, 30, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
 }
 
 .holo-tag-warn {
-  background: rgba(28, 20, 12, 0.92);
+  background: rgba(30, 22, 12, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(251, 191, 36, 0.55);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(251, 191, 36, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.6);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58), 0 0 18px rgba(251, 191, 36, 0.24);
 }
 
 /* Sleek dark scrollbar */
 .os-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+  scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
 }
 .os-scroll::-webkit-scrollbar {
   width: 6px;
@@ -137,11 +208,11 @@
   background: transparent;
 }
 .os-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.28);
   border-radius: 9999px;
 }
 .os-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.42);
+  background: rgba(148, 163, 184, 0.48);
 }
 
 @keyframes pulseRing {

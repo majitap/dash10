@@ -355,7 +355,7 @@ export function AnalyticsDrawer() {
                     ))}
                   </div>
 
-                  <div className="mt-3.5 rounded-xl border border-white/[0.1] bg-[#070a10] p-3.5 font-mono text-[12px] leading-relaxed text-slate-200">
+                  <div className="mt-3.5 rounded-xl border border-white/[0.1] bg-[#070a10] p-3.5 font-terminal text-[12.5px] leading-relaxed text-slate-200">
                     <div className="mb-2 flex items-center gap-1.5 text-[11px] text-slate-400">
                       <Terminal className="size-3.5 text-sky-400" />
                       <span>실시간 러너 로그 · {activePipe.runner}</span>
@@ -385,7 +385,7 @@ export function AnalyticsDrawer() {
                         <div className="mb-1.5 flex items-center justify-between text-[13px]">
                           <span className="font-bold text-white">{svc.name}</span>
                           <span className="font-mono text-sky-300 tabular-nums">
-                            {svc.uptimePct.toFixed(2)}% · p95 {svc.p95Ms}ms
+                            {svc.uptimePct.toFixed(2)}% · 응답 {svc.p95Ms}ms
                           </span>
                         </div>
                         <div className="flex gap-[2px]">
@@ -416,7 +416,7 @@ export function AnalyticsDrawer() {
                     {runners.map((r) => (
                       <div
                         key={r.id}
-                        className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-slate-800/60 px-3.5 py-3"
+                        className="interactive-row flex items-center justify-between rounded-xl border border-white/[0.08] bg-slate-800/60 px-3.5 py-3"
                       >
                         <div>
                           <div className="flex items-center gap-2 font-mono text-[13px] font-bold text-white">

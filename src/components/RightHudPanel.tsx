@@ -2,6 +2,7 @@ import React from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   Activity,
+  AlertTriangle,
   ArrowUpRight,
   CheckCircle2,
   Cpu,
@@ -10,8 +11,7 @@ import {
   RefreshCw,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
-  Zap,
+  Wrench,
 } from "lucide-react"
 import { AnimatedNumber } from "./AnimatedNumber"
 import { useOpsOS } from "../store/OpsOSContext"
@@ -20,7 +20,7 @@ import { useOpsOS } from "../store/OpsOSContext"
 function NodeThermalPreview({ healProgress }: { healProgress: number }) {
   const cells = 36
   return (
-    <div className="relative overflow-hidden rounded-xl border border-white/[0.1] bg-[#0c1018] p-2.5">
+    <div className="relative overflow-hidden rounded-xl border border-white/[0.12] bg-[#0c1018] p-3">
       <div className="grid grid-cols-9 gap-1.5">
         {Array.from({ length: cells }, (_, i) => {
           const col = i % 9
@@ -61,6 +61,8 @@ export function RightHudPanel() {
     sectors,
     selectedSectorId,
     setSelectedSectorId,
+    hoveredSectorId,
+    setHoveredSectorId,
     healingPhase,
     healProgress,
     startAutoHealing,
@@ -86,16 +88,16 @@ export function RightHudPanel() {
   const activeReq = govRequests[0]
 
   return (
-    <aside className="pointer-events-auto flex w-full sm:w-[396px] max-h-full flex-col gap-3.5 overflow-y-auto os-scroll pr-0.5">
+    <aside className="pointer-events-auto flex w-full sm:w-[410px] max-h-full flex-col gap-2.5 overflow-y-auto os-scroll pr-0.5">
       {/* 1. PERSISTENT TOP KPI CARD (클러스터 현황) */}
-      <div className="os-glass rounded-[24px] p-4.5">
-        <div className="mb-3.5 flex items-center justify-between">
+      <div className="os-glass rounded-[22px] p-4">
+        <div className="mb-3 flex items-center justify-between">
           <div>
-            <div className="text-[16.5px] font-bold text-white">클러스터 현황</div>
-            <div className="text-[12.5px] text-slate-400">서울 운영 HA · 실시간 텔레메트리</div>
+            <div className="text-[17px] font-extrabold text-white">클러스터 현황</div>
+            <div className="text-[12.5px] text-slate-300">서울 운영 클러스터 · 실시간 측정</div>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-bold ${
               openIncidentsCount === 0
                 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/35"
                 : "bg-amber-500/15 text-amber-300 border border-amber-400/35"
@@ -111,53 +113,53 @@ export function RightHudPanel() {
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          {/* KPI 1: 서비스 가용성 (Sky Blue accent) */}
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-900/75 p-3.5">
-            <div className="flex items-center justify-between text-[12.5px] text-slate-400">
+          {/* KPI 1: 서비스 가용성 */}
+          <div className="kpi-card rounded-2xl border border-white/[0.1] bg-slate-900/80 p-3">
+            <div className="flex items-center justify-between text-[13px] font-medium text-slate-300">
               <span>서비스 가용성</span>
-              <span className="font-mono text-[11.5px] font-semibold text-emerald-400">
+              <span className="text-[12px] font-bold text-emerald-400 tabular-nums">
                 +{healProgress > 0.5 ? "0.07%" : "0.02%"}
               </span>
             </div>
-            <div className="mt-1.5 font-mono text-[24px] font-bold tracking-tight text-white">
+            <div className="mt-1 text-[24px] font-extrabold tracking-tight text-white tabular-nums">
               <AnimatedNumber value={availabilityPct} decimals={2} suffix="%" />
             </div>
           </div>
 
-          {/* KPI 2: 일일 파이프라인 (Indigo accent) */}
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-900/75 p-3.5">
-            <div className="flex items-center justify-between text-[12.5px] text-slate-400">
+          {/* KPI 2: 일일 파이프라인 */}
+          <div className="kpi-card rounded-2xl border border-white/[0.1] bg-slate-900/80 p-3">
+            <div className="flex items-center justify-between text-[13px] font-medium text-slate-300">
               <span>일일 파이프라인</span>
-              <span className="text-[11.5px] font-medium text-indigo-300">건</span>
+              <span className="text-[12px] font-bold text-indigo-300">건</span>
             </div>
-            <div className="mt-1.5 font-mono text-[24px] font-bold tracking-tight text-white">
+            <div className="mt-1 text-[24px] font-extrabold tracking-tight text-white tabular-nums">
               <AnimatedNumber value={dailyPipelines} formatComma />
             </div>
           </div>
 
-          {/* KPI 3: 클러스터 효율 (Purple accent) */}
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-900/75 p-3.5">
-            <div className="flex items-center justify-between text-[12.5px] text-slate-400">
+          {/* KPI 3: 클러스터 효율 */}
+          <div className="kpi-card rounded-2xl border border-white/[0.1] bg-slate-900/80 p-3">
+            <div className="flex items-center justify-between text-[13px] font-medium text-slate-300">
               <span>클러스터 효율</span>
-              <span className="text-[11.5px] font-medium text-purple-300">평균</span>
+              <span className="text-[12px] font-bold text-purple-300">평균</span>
             </div>
-            <div className="mt-1.5 flex items-baseline gap-1 font-mono text-[24px] font-bold tracking-tight text-white">
+            <div className="mt-1 flex items-baseline gap-1 text-[24px] font-extrabold tracking-tight text-white tabular-nums">
               <AnimatedNumber value={avgThroughput} decimals={2} />
-              <span className="font-sans text-[12.5px] font-medium text-slate-400">점</span>
+              <span className="text-[13.5px] font-semibold text-slate-300">점</span>
             </div>
           </div>
 
-          {/* KPI 4: 러너 가동률 (Sky->Indigo bar) */}
-          <div className="rounded-2xl border border-white/[0.08] bg-slate-900/75 p-3.5">
-            <div className="flex items-center justify-between text-[12.5px] text-slate-400">
+          {/* KPI 4: 러너 가동률 */}
+          <div className="kpi-card rounded-2xl border border-white/[0.1] bg-slate-900/80 p-3">
+            <div className="flex items-center justify-between text-[13px] font-medium text-slate-300">
               <span>러너 가동률</span>
-              <span className="text-[11.5px] font-medium text-sky-300">슬롯</span>
+              <span className="text-[12px] font-bold text-sky-300">슬롯</span>
             </div>
-            <div className="mt-1.5 flex items-center justify-between gap-2">
-              <div className="font-mono text-[24px] font-bold tracking-tight text-white">
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <div className="text-[24px] font-extrabold tracking-tight text-white tabular-nums">
                 <AnimatedNumber value={runnerUtilPct} suffix="%" />
               </div>
-              <div className="h-2 w-14 overflow-hidden rounded-full bg-white/[0.1]">
+              <div className="h-2 w-14 overflow-hidden rounded-full bg-white/[0.12]">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all duration-500"
                   style={{ width: `${runnerUtilPct}%` }}
@@ -177,7 +179,7 @@ export function RightHudPanel() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.985 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="os-glass rounded-[24px] p-4.5"
+            className="os-glass rounded-[24px] p-5"
           >
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -189,16 +191,16 @@ export function RightHudPanel() {
                   }}
                 />
                 <div className="min-w-0">
-                  <div className="truncate text-[15.5px] font-bold text-white">
+                  <div className="truncate text-[16.5px] font-extrabold text-white">
                     {activeSector.zoneLabel}
                   </div>
-                  <div className="text-[12.5px] text-slate-400">
+                  <div className="text-[13px] text-slate-300">
                     {activeSector.name} · {activeSector.role}
                   </div>
                 </div>
               </div>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
+                className={`shrink-0 rounded-full px-3 py-1 text-[12.5px] font-bold ${
                   activeSector.status === "warning"
                     ? "bg-amber-500/15 text-amber-300"
                     : "bg-sky-500/15 text-sky-300"
@@ -209,22 +211,22 @@ export function RightHudPanel() {
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl border border-white/[0.08] bg-slate-900/75 py-3">
-                <div className="text-[12px] text-slate-400">CPU</div>
-                <div className="mt-0.5 font-mono text-[18px] font-bold text-white">
+              <div className="kpi-card rounded-xl border border-white/[0.1] bg-slate-900/80 py-3">
+                <div className="text-[12.5px] font-medium text-slate-300">CPU</div>
+                <div className="mt-1 text-[19px] font-extrabold text-white tabular-nums">
                   <AnimatedNumber value={activeSector.cpuPct} suffix="%" />
                 </div>
               </div>
-              <div className="rounded-xl border border-white/[0.08] bg-slate-900/75 py-3">
-                <div className="text-[12px] text-slate-400">메모리</div>
-                <div className="mt-0.5 font-mono text-[18px] font-bold text-white">
+              <div className="kpi-card rounded-xl border border-white/[0.1] bg-slate-900/80 py-3">
+                <div className="text-[12.5px] font-medium text-slate-300">메모리</div>
+                <div className="mt-1 text-[19px] font-extrabold text-white tabular-nums">
                   <AnimatedNumber value={activeSector.memPct} suffix="%" />
                 </div>
               </div>
-              <div className="rounded-xl border border-white/[0.08] bg-slate-900/75 py-3">
-                <div className="text-[12px] text-slate-400">건강 지수</div>
+              <div className="kpi-card rounded-xl border border-white/[0.1] bg-slate-900/80 py-3">
+                <div className="text-[12.5px] font-medium text-slate-300">건강 지수</div>
                 <div
-                  className={`mt-0.5 font-mono text-[18px] font-bold ${
+                  className={`mt-1 text-[19px] font-extrabold tabular-nums ${
                     activeSector.healthIndex < 0.75 ? "text-amber-300" : "text-emerald-400"
                   }`}
                 >
@@ -233,22 +235,22 @@ export function RightHudPanel() {
               </div>
             </div>
 
-            <div className="mt-3.5 space-y-2.5">
+            <div className="mt-4 space-y-2.5">
               {openIncidentsCount > 0 && (
                 <button
                   type="button"
                   onClick={() => setMode("incidents")}
-                  className="flex w-full items-center justify-between rounded-xl border border-amber-400/35 bg-amber-500/12 px-4 py-3 text-left transition-colors hover:bg-amber-500/20 cursor-pointer"
+                  className="interactive-btn group flex w-full items-center justify-between rounded-xl border border-amber-400/40 bg-amber-500/12 px-4 py-3 text-left hover:bg-amber-500/20 cursor-pointer"
                 >
                   <div>
-                    <div className="text-[13.5px] font-bold text-amber-200">
+                    <div className="text-[14px] font-bold text-amber-200">
                       gitaly-02 I/O 지연 감지됨
                     </div>
-                    <div className="mt-0.5 text-[12px] text-amber-200/75">
-                      클릭해 3D 정밀 스캔 & 자가 복구 실행
+                    <div className="mt-0.5 text-[12.5px] text-amber-100/80">
+                      클릭해 3D 정밀 스캔 및 자가 복구 실행
                     </div>
                   </div>
-                  <ArrowUpRight className="size-4.5 text-amber-300 shrink-0" />
+                  <ArrowUpRight className="size-4.5 text-amber-300 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
               )}
 
@@ -256,18 +258,18 @@ export function RightHudPanel() {
                 <button
                   type="button"
                   onClick={() => setDrawerTab("productivity")}
-                  className="flex items-center justify-between rounded-xl border border-white/[0.1] bg-slate-900/80 px-3.5 py-2.5 text-[13px] font-semibold text-slate-200 hover:border-sky-400/45 hover:text-white transition-colors cursor-pointer"
+                  className="interactive-btn group flex items-center justify-between rounded-xl border border-white/[0.12] bg-slate-900/85 px-3.5 py-2.5 text-[13.5px] font-bold text-slate-100 hover:border-sky-400/50 hover:text-white cursor-pointer"
                 >
                   <span>팀 생산성 분석</span>
-                  <ArrowUpRight className="size-4 text-sky-400" />
+                  <ArrowUpRight className="size-4 text-sky-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setDrawerTab("uptime")}
-                  className="flex items-center justify-between rounded-xl border border-white/[0.1] bg-slate-900/80 px-3.5 py-2.5 text-[13px] font-semibold text-slate-200 hover:border-purple-400/45 hover:text-white transition-colors cursor-pointer"
+                  className="interactive-btn group flex items-center justify-between rounded-xl border border-white/[0.12] bg-slate-900/85 px-3.5 py-2.5 text-[13.5px] font-bold text-slate-100 hover:border-purple-400/50 hover:text-white cursor-pointer"
                 >
                   <span>러너 · 업타임</span>
-                  <ArrowUpRight className="size-4 text-purple-400" />
+                  <ArrowUpRight className="size-4 text-purple-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </button>
               </div>
             </div>
@@ -281,49 +283,59 @@ export function RightHudPanel() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.985 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="os-glass rounded-[24px] p-4.5"
+            className="os-glass rounded-[22px] p-4"
           >
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-2.5 flex items-center justify-between">
               <div>
-                <div className="text-[16px] font-bold text-white">노드별 자원 사용률</div>
-                <div className="text-[12.5px] text-slate-400">
-                  각 노드 고유 색상과 3D 기둥 높이가 실시간 연동됩니다
+                <div className="text-[16.5px] font-extrabold text-white">노드별 자원 사용률</div>
+                <div className="text-[12.5px] text-slate-300">
+                  항목에 마우스를 올리면 왼쪽 3D 노드가 함께 강조됩니다
                 </div>
               </div>
-              <Cpu className="size-4.5 text-indigo-400" />
+              <Cpu className="size-5 text-indigo-400" strokeWidth={1.8} />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1">
               {sectors.map((sec) => {
                 const isWarn = sec.status === "warning"
                 const isSelected = sec.id === selectedSectorId
+                const isHovered = sec.id === hoveredSectorId
                 const barColor = isWarn ? "#fbbf24" : sec.accentHex
                 return (
                   <button
                     key={sec.id}
                     type="button"
                     onClick={() => setSelectedSectorId(sec.id)}
-                    className={`w-full rounded-xl p-2.5 text-left transition-colors cursor-pointer ${
-                      isSelected ? "bg-white/[0.08]" : "hover:bg-white/[0.04]"
+                    onMouseEnter={() => setHoveredSectorId(sec.id)}
+                    onMouseLeave={() => setHoveredSectorId(null)}
+                    className={`interactive-row w-full rounded-xl px-2.5 py-2 text-left cursor-pointer border ${
+                      isHovered
+                        ? "bg-white/[0.11] border-white/25"
+                        : isSelected
+                        ? "bg-white/[0.07] border-white/15"
+                        : "border-transparent"
                     }`}
                   >
-                    <div className="mb-1.5 flex items-center justify-between text-[13px]">
-                      <span className="flex items-center gap-2 font-semibold text-slate-100">
+                    <div className="mb-1 flex items-center justify-between text-[13.5px]">
+                      <span className="flex items-center gap-2 font-bold text-white">
                         <span
-                          className="size-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: barColor }}
+                          className="size-2.5 rounded-full shrink-0 transition-transform duration-200"
+                          style={{
+                            backgroundColor: barColor,
+                            transform: isHovered ? "scale(1.35)" : "scale(1)",
+                          }}
                         />
                         <span>{sec.code}</span>
-                        <span className="font-normal text-slate-400">{sec.role}</span>
+                        <span className="font-medium text-slate-300">{sec.role}</span>
                       </span>
                       <span
-                        className="font-mono font-bold tabular-nums"
+                        className="font-extrabold tabular-nums"
                         style={{ color: barColor }}
                       >
                         {sec.cpuPct}%
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.1]">
                       <div
                         className="h-full rounded-full transition-all duration-500"
                         style={{ width: `${sec.cpuPct}%`, backgroundColor: barColor }}
@@ -334,12 +346,12 @@ export function RightHudPanel() {
               })}
             </div>
 
-            <div className="mt-3 flex items-center justify-between border-t border-white/[0.08] pt-3 text-[12.5px] text-slate-400">
+            <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.1] pt-2.5 text-[13px] text-slate-300">
               <span>최고 효율: 노드 01 (4.3점)</span>
               <button
                 type="button"
                 onClick={() => setDrawerTab("uptime")}
-                className="font-semibold text-sky-400 hover:underline cursor-pointer"
+                className="font-bold text-sky-300 hover:text-sky-200 hover:underline cursor-pointer"
               >
                 러너 상세 제어 →
               </button>
@@ -354,15 +366,15 @@ export function RightHudPanel() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.985 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="os-glass rounded-[24px] p-4.5"
+            className="os-glass rounded-[24px] p-5"
           >
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[16px] font-bold text-white">{node4.zoneLabel}</div>
-                <div className="text-[12.5px] text-slate-400">Git 저장소 샤드 · Pack-Objects I/O</div>
+                <div className="text-[17px] font-extrabold text-white">{node4.zoneLabel}</div>
+                <div className="mt-0.5 text-[13px] text-slate-300">Git 저장소 샤드 · 디스크 I/O 점검</div>
               </div>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-bold ${
                   healingPhase === "healed"
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/35"
                     : "bg-amber-500/15 text-amber-300 border border-amber-400/35"
@@ -383,27 +395,27 @@ export function RightHudPanel() {
 
             <NodeThermalPreview healProgress={healProgress} />
 
-            <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl border border-white/[0.08] bg-slate-900/75 py-3">
-                <div className="text-[12px] text-slate-400">I/O 대기</div>
-                <div className="mt-0.5 font-mono text-[19px] font-bold text-white">
+            <div className="mt-3.5 grid grid-cols-3 gap-2.5 text-center">
+              <div className="kpi-card rounded-xl border border-white/[0.1] bg-slate-900/80 py-3">
+                <div className="text-[12.5px] font-medium text-slate-300">I/O 대기</div>
+                <div className="mt-1 text-[20px] font-extrabold text-white tabular-nums">
                   <AnimatedNumber value={node4.ioWaitPct} suffix="%" />
                 </div>
               </div>
-              <div className="rounded-xl border border-white/[0.08] bg-slate-900/75 py-3">
-                <div className="text-[12px] text-slate-400">오류율</div>
+              <div className="kpi-card rounded-xl border border-white/[0.1] bg-slate-900/80 py-3">
+                <div className="text-[12.5px] font-medium text-slate-300">오류율</div>
                 <div
-                  className={`mt-0.5 font-mono text-[19px] font-bold ${
+                  className={`mt-1 text-[20px] font-extrabold tabular-nums ${
                     node4.errorRatePct > 2 ? "text-amber-300" : "text-emerald-400"
                   }`}
                 >
                   <AnimatedNumber value={node4.errorRatePct} decimals={1} suffix="%" />
                 </div>
               </div>
-              <div className="rounded-xl border border-white/[0.08] bg-slate-900/75 py-3">
-                <div className="text-[12px] text-slate-400">건강 지수</div>
+              <div className="kpi-card rounded-xl border border-white/[0.1] bg-slate-900/80 py-3">
+                <div className="text-[12.5px] font-medium text-slate-300">건강 지수</div>
                 <div
-                  className={`mt-0.5 font-mono text-[19px] font-bold ${
+                  className={`mt-1 text-[20px] font-extrabold tabular-nums ${
                     node4.healthIndex < 0.78 ? "text-amber-300" : "text-emerald-400"
                   }`}
                 >
@@ -418,9 +430,9 @@ export function RightHudPanel() {
                   type="button"
                   onClick={startAutoHealing}
                   disabled={healingPhase === "healing"}
-                  className="os-cta-heal flex flex-1 items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-bold transition-all cursor-pointer disabled:opacity-80"
+                  className="os-cta-heal flex flex-1 items-center justify-center gap-2 rounded-xl py-3 text-[14.5px] font-extrabold cursor-pointer disabled:opacity-80"
                 >
-                  <Zap className="size-4 fill-current" />
+                  <Wrench className="size-4.5" />
                   <span>
                     {healingPhase === "healing"
                       ? `자가 복구 진행 중 (${Math.round(healProgress * 100)}%)`
@@ -429,7 +441,7 @@ export function RightHudPanel() {
                 </button>
               ) : (
                 <>
-                  <div className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 py-3 text-[14px] font-bold text-emerald-300">
+                  <div className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 py-3 text-[14.5px] font-bold text-emerald-300">
                     <CheckCircle2 className="size-4.5" />
                     <span>복구 완료 · 정상 가동</span>
                   </div>
@@ -437,7 +449,7 @@ export function RightHudPanel() {
                     type="button"
                     onClick={resetIncident}
                     title="장애 복구 애니메이션 다시 보기"
-                    className="flex items-center justify-center rounded-xl border border-white/[0.12] bg-slate-900/85 px-3.5 text-slate-300 hover:border-amber-400/45 hover:text-amber-300 transition-colors cursor-pointer"
+                    className="interactive-btn flex items-center justify-center rounded-xl border border-white/[0.14] bg-slate-900/85 px-3.5 text-slate-200 hover:border-amber-400/50 hover:text-amber-300 cursor-pointer"
                   >
                     <RotateCcw className="size-4.5" />
                   </button>
@@ -454,47 +466,47 @@ export function RightHudPanel() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.985 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="os-glass rounded-[24px] p-4.5"
+            className="os-glass rounded-[24px] p-5"
           >
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[16px] font-bold text-white">실시간 배포 트래킹</div>
-                <div className="text-[12.5px] text-slate-400">3D 광트랙 위 CI/CD 셔틀 이동 현황</div>
+                <div className="text-[17px] font-extrabold text-white">실시간 배포 트래킹</div>
+                <div className="mt-0.5 text-[13px] text-slate-300">3D 광트랙 위 배포 셔틀 이동 현황</div>
               </div>
               <button
                 type="button"
                 onClick={triggerPipeline}
-                className="flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 px-3 py-1.5 text-[12.5px] font-semibold text-sky-300 hover:bg-sky-500/30 transition-colors cursor-pointer"
+                className="interactive-btn flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-400/45 px-3.5 py-1.5 text-[13px] font-bold text-sky-200 hover:bg-sky-500/30 cursor-pointer"
               >
                 <Play className="size-3.5 fill-current" />
                 <span>실행</span>
               </button>
             </div>
 
-            <div className="rounded-2xl border border-sky-400/25 bg-slate-900/85 p-3.5">
+            <div className="kpi-card rounded-2xl border border-sky-400/30 bg-slate-900/85 p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="truncate font-mono text-[13.5px] font-bold text-white">
+                  <div className="truncate text-[14.5px] font-extrabold text-white tabular-nums">
                     {activePipe.id} · {activePipe.project}
                   </div>
-                  <div className="mt-0.5 text-[12px] text-slate-400">
+                  <div className="mt-0.5 text-[12.5px] text-slate-300">
                     {activePipe.runner} · {activePipe.branch}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="font-mono text-[17px] font-bold text-sky-300 tabular-nums">
+                  <div className="text-[17.5px] font-extrabold text-sky-300 tabular-nums">
                     {activePipe.status === "running"
                       ? `${activePipe.etaMin}분 남음`
                       : activePipe.durationLabel}
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[12px] text-slate-300">
                     {activePipe.status === "running" ? "배포 예정" : activePipe.status === "failed" ? "실패" : "완료"}
                   </div>
                 </div>
               </div>
 
-              <div className="mt-3">
-                <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-white/[0.1]">
+              <div className="mt-3.5">
+                <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-white/[0.12]">
                   <div
                     className={`h-full rounded-full transition-all duration-700 ${
                       activePipe.status === "failed"
@@ -504,11 +516,11 @@ export function RightHudPanel() {
                     style={{ width: `${activePipe.progressPct}%` }}
                   />
                 </div>
-                <div className="mt-2 flex justify-between text-[11.5px] font-medium text-slate-400">
+                <div className="mt-2 flex justify-between text-[12.5px] font-semibold text-slate-300">
                   <span>빌드</span>
                   <span>테스트</span>
                   <span>보안</span>
-                  <span className="text-sky-300 font-semibold">운영 배포</span>
+                  <span className="text-sky-300 font-bold">운영 배포</span>
                 </div>
               </div>
             </div>
@@ -518,8 +530,8 @@ export function RightHudPanel() {
                 <div
                   key={p.id}
                   onClick={() => setActivePipelineId(p.id)}
-                  className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition-colors cursor-pointer ${
-                    p.id === activePipe.id ? "bg-white/[0.08]" : "hover:bg-white/[0.04]"
+                  className={`interactive-row flex items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] cursor-pointer ${
+                    p.id === activePipe.id ? "bg-white/[0.1]" : ""
                   }`}
                 >
                   <div className="min-w-0 flex items-center gap-2">
@@ -532,8 +544,8 @@ export function RightHudPanel() {
                           : "bg-emerald-400"
                       }`}
                     />
-                    <span className="font-mono font-bold text-white">{p.id}</span>
-                    <span className="truncate text-slate-300">{p.project}</span>
+                    <span className="font-extrabold text-white tabular-nums">{p.id}</span>
+                    <span className="truncate text-slate-200">{p.project}</span>
                   </div>
                   {p.status === "failed" ? (
                     <button
@@ -542,13 +554,13 @@ export function RightHudPanel() {
                         e.stopPropagation()
                         retryPipeline(p.id)
                       }}
-                      className="flex items-center gap-1 rounded-lg bg-amber-500/20 px-2.5 py-1 text-[12px] font-semibold text-amber-200 hover:bg-amber-500/30 cursor-pointer shrink-0"
+                      className="interactive-btn flex items-center gap-1 rounded-lg bg-amber-500/20 px-2.5 py-1 text-[12.5px] font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer shrink-0"
                     >
                       <RefreshCw className="size-3.5" />
                       <span>재시도</span>
                     </button>
                   ) : (
-                    <span className="font-mono text-[12.5px] text-slate-300 tabular-nums shrink-0">
+                    <span className="font-bold text-slate-200 tabular-nums shrink-0">
                       {p.progressPct}%
                     </span>
                   )}
@@ -559,10 +571,10 @@ export function RightHudPanel() {
             <button
               type="button"
               onClick={() => setDrawerTab("dag")}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-slate-900/85 py-2.5 text-[13px] font-semibold text-slate-200 hover:border-sky-400/45 hover:text-white transition-colors cursor-pointer"
+              className="interactive-btn mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.14] bg-slate-900/85 py-3 text-[13.5px] font-bold text-white hover:border-sky-400/50 cursor-pointer"
             >
               <GitBranch className="size-4 text-sky-400" />
-              <span>DAG 스테이지 · 콘솔 로그 열기</span>
+              <span>단계별 상세 · 콘솔 로그 열기</span>
             </button>
           </motion.div>
         )}
@@ -574,15 +586,15 @@ export function RightHudPanel() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.985 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="os-glass rounded-[24px] p-4.5"
+            className="os-glass rounded-[24px] p-5"
           >
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[16px] font-bold text-white">배포 · 권한 결재</div>
-                <div className="text-[12.5px] text-slate-400">2인 교차 검증 및 전자서명 승인 게이트</div>
+                <div className="text-[17px] font-extrabold text-white">배포 · 권한 결재</div>
+                <div className="mt-0.5 text-[13px] text-slate-300">2인 교차 검증 및 전자서명 승인</div>
               </div>
               <span
-                className={`rounded-full px-3 py-1 text-[12px] font-semibold ${
+                className={`rounded-full px-3 py-1 text-[12.5px] font-bold ${
                   activeReq.status === "approved"
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/35"
                     : "bg-amber-500/15 text-amber-300 border border-amber-400/35"
@@ -592,34 +604,34 @@ export function RightHudPanel() {
               </span>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.09] bg-slate-900/85 p-4">
-              <div className="font-mono text-[12px] font-semibold text-indigo-300">
+            <div className="rounded-2xl border border-white/[0.1] bg-slate-900/85 p-4">
+              <div className="text-[12.5px] font-bold text-indigo-300">
                 {activeReq.code} · {activeReq.team}
               </div>
-              <div className="mt-1 text-[15px] font-bold text-white">
+              <div className="mt-1 text-[15.5px] font-extrabold text-white">
                 {activeReq.title}
               </div>
 
-              <div className="mt-3 space-y-2 border-t border-white/[0.08] pt-3 text-[13px]">
+              <div className="mt-3 space-y-2 border-t border-white/[0.1] pt-3 text-[13.5px]">
                 {activeReq.summaryLines.map((row) => (
                   <div key={row.label} className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400">{row.label}</span>
-                    <span className="font-medium text-slate-100 text-right">{row.value}</span>
+                    <span className="text-slate-300">{row.label}</span>
+                    <span className="font-bold text-white text-right">{row.value}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-3 flex items-baseline justify-between border-t border-white/[0.08] pt-3">
-                <span className="text-[12.5px] text-slate-400">목표 가용성</span>
-                <span className="font-mono text-[19px] font-bold text-sky-300">
+              <div className="mt-3 flex items-baseline justify-between border-t border-white/[0.1] pt-3">
+                <span className="text-[13px] font-medium text-slate-300">목표 가용성</span>
+                <span className="text-[19px] font-extrabold text-sky-300 tabular-nums">
                   {activeReq.impactValue}
                 </span>
               </div>
 
               {/* Animated Digital Signature Pad */}
-              <div className="mt-3 rounded-xl border border-dashed border-indigo-400/35 bg-[#090d16] px-3.5 py-2.5">
-                <div className="flex items-center justify-between text-[11.5px] text-slate-400">
-                  <span>SRE 리드 전자서명</span>
+              <div className="mt-3 rounded-xl border border-dashed border-indigo-400/40 bg-[#090d16] px-3.5 py-2.5">
+                <div className="flex items-center justify-between text-[12px] text-slate-300">
+                  <span>운영 리드 전자서명</span>
                   <span>
                     {activeReq.status === "approved" ? activeReq.signedAt : "서명 대기 중"}
                   </span>
@@ -639,7 +651,7 @@ export function RightHudPanel() {
                       />
                     </svg>
                   ) : (
-                    <span className="text-[12.5px] text-slate-500">
+                    <span className="text-[13px] text-slate-400">
                       아래 버튼을 눌러 전자서명을 완료하세요
                     </span>
                   )}
@@ -650,13 +662,13 @@ export function RightHudPanel() {
                 <button
                   type="button"
                   onClick={() => approveGovRequest(activeReq.id)}
-                  className="os-cta-primary mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-bold transition-all cursor-pointer"
+                  className="os-cta-primary mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14.5px] font-extrabold cursor-pointer"
                 >
                   <ShieldCheck className="size-4.5" />
                   <span>전자서명 및 배포 승인</span>
                 </button>
               ) : (
-                <div className="mt-3.5 flex items-center justify-center gap-2 rounded-xl bg-sky-500/15 py-2.5 text-[13.5px] font-bold text-sky-300">
+                <div className="mt-3.5 flex items-center justify-center gap-2 rounded-xl bg-sky-500/15 py-2.5 text-[14px] font-bold text-sky-300">
                   <CheckCircle2 className="size-4.5" />
                   <span>승인 완료 · {activeReq.signedBy}</span>
                 </div>
@@ -667,7 +679,7 @@ export function RightHudPanel() {
               <button
                 type="button"
                 onClick={() => setDrawerTab("productivity")}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.1] bg-slate-900/85 py-2.5 text-[13px] font-semibold text-slate-200 hover:border-sky-400/45 cursor-pointer"
+                className="interactive-btn flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-slate-900/85 py-2.5 text-[13.5px] font-bold text-slate-100 hover:border-sky-400/50 cursor-pointer"
               >
                 <Activity className="size-4 text-sky-400" />
                 <span>팀 기여 4사분면</span>
@@ -675,9 +687,9 @@ export function RightHudPanel() {
               <button
                 type="button"
                 onClick={() => setDrawerTab("radar")}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.1] bg-slate-900/85 py-2.5 text-[13px] font-semibold text-slate-200 hover:border-amber-400/45 cursor-pointer"
+                className="interactive-btn flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-slate-900/85 py-2.5 text-[13.5px] font-bold text-slate-100 hover:border-amber-400/50 cursor-pointer"
               >
-                <Sparkles className="size-4 text-amber-400" />
+                <AlertTriangle className="size-4 text-amber-400" />
                 <span>저활동 · 번아웃</span>
               </button>
             </div>

@@ -36,6 +36,8 @@ interface OpsOSContextValue {
   sectors: ClusterSector[]
   selectedSectorId: string
   setSelectedSectorId: (id: string) => void
+  hoveredSectorId: string | null
+  setHoveredSectorId: (id: string | null) => void
 
   healingPhase: HealingPhase
   healProgress: number // 0 to 1
@@ -76,6 +78,7 @@ export function OpsOSProvider({ children }: { children: React.ReactNode }) {
 
   const [sectors, setSectors] = useState<ClusterSector[]>(INITIAL_SECTORS)
   const [selectedSectorId, setSelectedSectorId] = useState<string>("sec-04")
+  const [hoveredSectorId, setHoveredSectorId] = useState<string | null>(null)
 
   const [healingPhase, setHealingPhase] = useState<HealingPhase>("idle")
   const [healProgress, setHealProgress] = useState<number>(0)
@@ -362,6 +365,8 @@ export function OpsOSProvider({ children }: { children: React.ReactNode }) {
         sectors,
         selectedSectorId,
         setSelectedSectorId,
+        hoveredSectorId,
+        setHoveredSectorId,
         healingPhase,
         healProgress,
         startAutoHealing,

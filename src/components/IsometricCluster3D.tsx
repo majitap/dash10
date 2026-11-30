@@ -86,8 +86,8 @@ function createHoloScreenTexture(): THREE.CanvasTexture {
   ctx.strokeRect(4, 4, 504, 312)
 
   ctx.fillStyle = "#f8fafc"
-  ctx.font = "700 22px sans-serif"
-  ctx.fillText("GITVORA // 서울 운영 클러스터", 28, 48)
+  ctx.font = "700 22px 'NanumSquareNeoVariable', 'Nanum Gothic', sans-serif"
+  ctx.fillText("깃랩 관제 · 서울 운영 클러스터", 28, 48)
 
   const lineColors = ["#38bdf8", "#818cf8", "#2dd4bf", "#c084fc", "#fb923c", "#34d399"]
   for (let i = 0; i < 5; i++) {
@@ -121,6 +121,8 @@ export function IsometricCluster3D() {
     sectors,
     selectedSectorId,
     setSelectedSectorId,
+    hoveredSectorId,
+    setHoveredSectorId,
     healingPhase,
     healProgress,
     pipelines,
@@ -135,6 +137,7 @@ export function IsometricCluster3D() {
     orbitEnabled,
     sectors,
     selectedSectorId,
+    hoveredSectorId,
     healingPhase,
     healProgress,
     activePipeline: pipelines[0],
@@ -147,11 +150,12 @@ export function IsometricCluster3D() {
       orbitEnabled,
       sectors,
       selectedSectorId,
+      hoveredSectorId,
       healingPhase,
       healProgress,
       activePipeline: pipelines[0],
     }
-  }, [mode, viewDim, orbitEnabled, sectors, selectedSectorId, healingPhase, healProgress, pipelines])
+  }, [mode, viewDim, orbitEnabled, sectors, selectedSectorId, hoveredSectorId, healingPhase, healProgress, pipelines])
 
   const transitionLockRef = useRef({ active: true, startTime: 0 })
   useEffect(() => {
@@ -406,6 +410,7 @@ export function IsometricCluster3D() {
       stepZ: number
       accentColor: THREE.Color
       deepColor: THREE.Color
+      hoverLift: number
     }[] = []
 
     const pillarMeshes: {
@@ -495,6 +500,7 @@ export function IsometricCluster3D() {
         stepZ,
         accentColor,
         deepColor,
+        hoverLift: 0,
       })
 
       // Rising 3D Colored Translucent Pillar (distinct color per sector!)
@@ -699,9 +705,10 @@ export function IsometricCluster3D() {
     )
     islandGroup.add(particles)
 
-    // Raycasting for 3D sector click
+    // Raycasting for 3D sector hover + click
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
+    let localHoverId: string | null = null
 
     const handlePointerMove = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect()
@@ -709,7 +716,19 @@ export function IsometricCluster3D() {
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(pointer, camera)
       const hits = raycaster.intersectObjects(clickablePads)
-      renderer.domElement.style.cursor = hits.length > 0 ? "pointer" : "grab"
+      const hitId = hits.length > 0 ? ((hits[0].object.userData.sectorId as string) ?? null) : null
+      renderer.domElement.style.cursor = hitId ? "pointer" : "grab"
+      if (hitId !== localHoverId) {
+        localHoverId = hitId
+        setHoveredSectorId(hitId)
+      }
+    }
+
+    const handlePointerLeave = () => {
+      if (localHoverId !== null) {
+        localHoverId = null
+        setHoveredSectorId(null)
+      }
     }
 
     const handleClick = (e: MouseEvent) => {
@@ -725,6 +744,7 @@ export function IsometricCluster3D() {
     }
 
     renderer.domElement.addEventListener("pointermove", handlePointerMove)
+    renderer.domElement.addEventListener("pointerleave", handlePointerLeave)
     renderer.domElement.addEventListener("click", handleClick)
 
     const resizeObserver = new ResizeObserver(() => {
@@ -787,27 +807,34 @@ export function IsometricCluster3D() {
 
         const isIncidentNode = secData.id === "sec-04"
         const isSelected = secData.id === st.selectedSectorId
+        const isHovered = secData.id === st.hoveredSectorId
 
-        const borderMat = sectorPadBorders[sIdx].material as THREE.LineBasicMaterial
+        // Smooth spring-like hover elevation for the 3D sector!
+        const targetLift = isHovered ? 0.18 : 0
+        entry.hoverLift += (targetLift - entry.hoverLift) * (1 - Math.exp(-10 * dt))
+
+        const borderObj = sectorPadBorders[sIdx]
+        borderObj.position.y = 0.05 + entry.hoverLift * 0.65
+        const borderMat = borderObj.material as THREE.LineBasicMaterial
         if (isIncidentNode && st.healProgress < 0.78) {
           borderMat.color.setHex(0xfbbf24)
-          borderMat.opacity = 0.6 + Math.sin(t * 5) * 0.25
+          borderMat.opacity = isHovered ? 1 : 0.6 + Math.sin(t * 5) * 0.25
         } else {
           borderMat.color.copy(entry.accentColor)
-          borderMat.opacity = isSelected ? 0.85 : 0.34
+          borderMat.opacity = isHovered ? 1 : isSelected ? 0.85 : 0.34
         }
 
         let idx = 0
         for (let r = 0; r < entry.rows; r++) {
           for (let c = 0; c < entry.cols; c++) {
             const normX = c / (entry.cols - 1)
-            const wave = Math.sin(t * 2.2 + c * 0.55 + r * 0.42 + sIdx)
-            const loadScale = 0.45 + (secData.cpuPct / 100) * 0.85
+            const wave = Math.sin(t * (isHovered ? 4.2 : 2.2) + c * 0.55 + r * 0.42 + sIdx)
+            const loadScale = 0.45 + (secData.cpuPct / 100) * 0.85 + entry.hoverLift * 1.4
             const hScale = Math.max(0.35, loadScale + wave * 0.14)
 
             dummy.position.set(
               entry.originX + c * entry.stepX,
-              0.09 + 0.12 * hScale,
+              0.09 + 0.12 * hScale + entry.hoverLift * 0.55,
               entry.originZ + r * entry.stepZ
             )
             dummy.scale.set(1, hScale, 1)
@@ -828,7 +855,10 @@ export function IsometricCluster3D() {
             } else {
               const bright = 0.42 + 0.58 * Math.sin(t * 1.5 + c * 0.35 + r * 0.5 + sIdx)
               tempColor.copy(entry.deepColor).lerp(entry.accentColor, bright)
-              if (isSelected) tempColor.lerp(whiteTint, 0.18)
+              if (isSelected) tempColor.lerp(whiteTint, 0.16)
+            }
+            if (isHovered) {
+              tempColor.lerp(whiteTint, 0.34)
             }
 
             entry.mesh.setColorAt(idx, tempColor)
@@ -1003,6 +1033,21 @@ export function IsometricCluster3D() {
             sublabel: "2인 배포 승인 게이트",
             accentHex: "#818cf8",
           })
+        } else if (st.mode === "overview" && st.viewDim === "3d" && st.hoveredSectorId) {
+          const sec = st.sectors.find((s) => s.id === st.hoveredSectorId)
+          if (sec) {
+            const p = projectPoint(sec.gridX, 0.95, sec.gridZ)
+            nextTags.push({
+              id: `hover-${sec.id}`,
+              x: p.x,
+              y: p.y,
+              visible: p.visible,
+              label: `${sec.code} · ${sec.role}`,
+              sublabel: `CPU ${sec.cpuPct}% · 메모리 ${sec.memPct}% · 클릭해 선택`,
+              accentHex: sec.status === "warning" ? "#fbbf24" : sec.accentHex,
+              warn: sec.status === "warning",
+            })
+          }
         } else if (st.viewDim === "2d") {
           st.sectors.forEach((sec) => {
             const p = projectPoint(sec.gridX, 0.35, sec.gridZ)
@@ -1030,6 +1075,7 @@ export function IsometricCluster3D() {
       resizeObserver.disconnect()
       controls.removeEventListener("start", onControlStart)
       renderer.domElement.removeEventListener("pointermove", handlePointerMove)
+      renderer.domElement.removeEventListener("pointerleave", handlePointerLeave)
       renderer.domElement.removeEventListener("click", handleClick)
       controls.dispose()
       renderer.dispose()
@@ -1037,7 +1083,7 @@ export function IsometricCluster3D() {
         container.removeChild(renderer.domElement)
       }
     }
-  }, [setSelectedSectorId])
+  }, [setSelectedSectorId, setHoveredSectorId])
 
   return (
     <div className="relative h-full w-full overflow-hidden select-none">
@@ -1059,7 +1105,7 @@ export function IsometricCluster3D() {
         <div ref={containerRef} className="relative z-10 h-full w-full" />
       )}
 
-      {/* 3D-Projected Floating Labels with per-node multi-color accents & larger readable font */}
+      {/* 3D-Projected Floating Labels — Naver NanumSquareNeo high-readability */}
       <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
         {projectedTags.map((tag) =>
           tag.visible ? (
@@ -1068,30 +1114,30 @@ export function IsometricCluster3D() {
               style={{
                 transform: `translate3d(${tag.x}px, ${tag.y}px, 0) translate(-50%, -100%)`,
               }}
-              className="absolute left-0 top-0 transition-opacity duration-200"
+              className="absolute left-0 top-0 transition-transform duration-150"
             >
               <div
-                style={{ borderColor: `${tag.accentHex}66` }}
-                className={`rounded-xl px-3 py-1.5 text-center whitespace-nowrap ${
+                style={{ borderColor: `${tag.accentHex}70` }}
+                className={`rounded-xl px-3.5 py-2 text-center whitespace-nowrap ${
                   tag.warn ? "holo-tag-warn" : "holo-tag"
                 }`}
               >
-                <div className="flex items-center justify-center gap-1.5 font-mono text-[14px] font-bold leading-tight text-white tabular-nums">
+                <div className="flex items-center justify-center gap-2 text-[15px] font-extrabold leading-tight text-white tabular-nums">
                   <span
-                    className="size-2 rounded-full shrink-0"
+                    className="size-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: tag.accentHex }}
                   />
                   <span>{tag.label}</span>
                 </div>
                 {tag.sublabel && (
-                  <div className="mt-0.5 text-[11.5px] font-medium text-slate-300">
+                  <div className="mt-1 text-[12px] font-medium text-slate-200">
                     {tag.sublabel}
                   </div>
                 )}
               </div>
               <div
                 className="mx-auto h-3 w-[1.5px]"
-                style={{ backgroundColor: `${tag.accentHex}88` }}
+                style={{ backgroundColor: `${tag.accentHex}90` }}
               />
             </div>
           ) : null
